@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Combustion - Time Tracking Application
 
-## Getting Started
+A Clockify clone built with Next.js 14, Tailwind CSS, shadcn/ui, and PostgreSQL with Prisma ORM.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Time Tracker**: Start/stop timer, add task titles, select projects, manual time input
+- **Dashboard**: Weekly activity charts, project breakdown, stats cards, recent activity
+- **Calendar**: View time entries by date
+- **Projects**: Create, edit, delete projects with custom colors
+- **Settings**: Time format (12h/24h), week start day, Pomodoro mode, auto-deactivation
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework**: Next.js 14 (App Router)
+- **Styling**: Tailwind CSS + shadcn/ui
+- **Database**: PostgreSQL
+- **ORM**: Prisma
+- **Charts**: Recharts
+- **Date Handling**: date-fns
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Prerequisites
 
-## Learn More
+- Node.js 18+
+- PostgreSQL running on localhost:5432
 
-To learn more about Next.js, take a look at the following resources:
+## Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Install dependencies**:
+   \`\`\`bash
+   npm install
+   \`\`\`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. **Create the database**:
+   \`\`\`bash
+   createdb combustion
+   \`\`\`
+   Or using psql:
+   \`\`\`sql
+   CREATE DATABASE combustion;
+   \`\`\`
 
-## Deploy on Vercel
+3. **Configure environment**:
+   The \`.env\` file is pre-configured for local development:
+   \`\`\`
+   DATABASE_URL="postgresql://postgres:postgres@localhost:5432/combustion?schema=public"
+   \`\`\`
+   Update credentials if needed.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. **Push the database schema**:
+   \`\`\`bash
+   npm run db:push
+   \`\`\`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5. **Seed the database** (optional - creates default user and sample projects):
+   \`\`\`bash
+   npm run db:seed
+   \`\`\`
+
+6. **Start the development server**:
+   \`\`\`bash
+   npm run dev
+   \`\`\`
+
+7. Open [http://localhost:3000](http://localhost:3000)
+
+## Available Scripts
+
+- \`npm run dev\` - Start development server
+- \`npm run build\` - Build for production
+- \`npm run start\` - Start production server
+- \`npm run lint\` - Run ESLint
+- \`npm run db:push\` - Push Prisma schema to database
+- \`npm run db:seed\` - Seed database with default data
+- \`npm run db:studio\` - Open Prisma Studio
+
+## Project Structure
+
+\`\`\`
+combustion/
+├── prisma/
+│   ├── schema.prisma    # Database schema
+│   └── seed.ts          # Database seed script
+├── src/
+│   ├── app/
+│   │   ├── api/         # API routes
+│   │   ├── calendar/    # Calendar page
+│   │   ├── dashboard/   # Dashboard page
+│   │   ├── projects/    # Projects pages
+│   │   ├── settings/    # Settings page
+│   │   └── tracker/     # Timer page
+│   ├── components/
+│   │   ├── ui/          # shadcn/ui components
+│   │   ├── layout/      # Sidebar, header
+│   │   ├── tracker/     # Timer components
+│   │   ├── dashboard/   # Dashboard charts
+│   │   ├── calendar/    # Calendar components
+│   │   ├── projects/    # Project components
+│   │   └── settings/    # Settings tabs
+│   ├── context/         # React context providers
+│   ├── hooks/           # Custom React hooks
+│   └── lib/             # Utility functions
+└── package.json
+\`\`\`
+
+## Design System
+
+- **Background**: White (#ffffff)
+- **Title Text**: Blue-purple to cyan gradient
+- **Body Text**: Black (#000000)
+- **Accent Colors**: Project-specific colors (user-selectable)

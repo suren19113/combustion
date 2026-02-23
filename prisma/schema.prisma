@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id @default(cuid())
+  name              String?
+  username          String             @unique
+  password          String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  settings          Settings?
+  projects          Project[]
+  tasks             Task[]
+  timeEntries       TimeEntry[]
+  pomodoroSessions  PomodoroSession[]
+  deepFocusSessions DeepFocusSession[]
+}
+
+model Settings {
+  id                   String  @id @default(cuid())
+  userId               String  @unique
+  user                 User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timeFormat           String  @default("24h") // "12h" or "24h"
+  weekStartDay         String  @default("monday")
+  autoDeactivation     Boolean @default(false)
+  pomodoroMode         Boolean @default(false)
+  pomodoroWorkMinutes  Int     @default(25)
+  pomodoroBreakMinutes Int     @default(5)
+}
+
+model Project {
+  id                String             @id @default(cuid())
+  name              String
+  clientName        String?
+  color             String             @default("#8CAF78")
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks             Task[]
+  timeEntries       TimeEntry[]
+  pomodoroSessions  PomodoroSession[]
+  deepFocusSessions DeepFocusSession[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+// Task under a project
+model Task {
+  id               String            @id @default(cuid())
+  title            String
+  description      String?
+  status           String            @default("todo") // "todo", "in_progress", "completed"
+  priority         String            @default("medium") // "low", "medium", "high"
+  estimatedPomodoros Int?            // estimated number of pomodoros to complete
+  completedPomodoros Int             @default(0)
+  projectId        String
+  project          Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  pomodoroSessions PomodoroSession[]
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model TimeEntry {
+  id        String    @id @default(cuid())
+  title     String
+  duration  Int       // in seconds
+  startTime DateTime
+  endTime   DateTime?
+  isRunning Boolean   @default(false)
+  projectId String?
+  project   Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// A single pomodoro session (25 min work + 5 min break)
+model PomodoroSession {
+  id               String            @id @default(cuid())
+  duration         Int               // actual work duration in seconds
+  breakDuration    Int               @default(300) // break duration in seconds (5 min)
+  completedAt      DateTime          @default(now())
+  projectId        String?
+  project          Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  taskId           String?
+  task             Task?             @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  deepFocusId      String?
+  deepFocusSession DeepFocusSession? @relation(fields: [deepFocusId], references: [id], onDelete: SetNull)
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime          @default(now())
+}
+
+// A deep focus session = 6 completed pomodoros
+model DeepFocusSession {
+  id               String            @id @default(cuid())
+  totalDuration    Int               // total work duration in seconds
+  pomodoroCount    Int               @default(0) // number of completed pomodoros (max 6)
+  isComplete       Boolean           @default(false)
+  completedAt      DateTime?
+  projectId        String?
+  project          Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  pomodoros        PomodoroSession[]
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
